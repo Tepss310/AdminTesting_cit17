@@ -12,6 +12,8 @@ From the project root, set the admin username and password in PowerShell, then s
 $env:PASCCAH_ADMIN_USERNAME = "Admin"
 $env:PASCCAH_ADMIN_PASSWORD = "PASCCAH_ADMIN"
 php -d upload_max_filesize=100M -d post_max_size=105M -S 0.0.0.0:8765
+
+# IF LINE 3 DOES NOT WORK, FOLLOW LINE BELOW
 php -d upload_max_filesize=100M -d post_max_size=105M -S 0.0.0.0:8765 -t "C:\Users\[FOLDER W/ AdminTesting_cit17]\AdminTesting_cit17"
 ```
 
