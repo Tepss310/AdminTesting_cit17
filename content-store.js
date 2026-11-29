@@ -26,7 +26,10 @@
     const response = await fetch(apiUrl, {
       method,
       cache: 'no-store',
-      headers: body ? { 'Content-Type': 'application/json' } : {},
+      headers: body ? {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': window.PASCCAH_CSRF_TOKEN || '',
+      } : {},
       body: body ? JSON.stringify(body) : undefined,
     });
     const result = await response.json();
@@ -44,6 +47,7 @@
     const response = await fetch(new URL('/upload-model.php', window.location.origin), {
       method: 'POST',
       cache: 'no-store',
+      headers: { 'X-CSRF-Token': window.PASCCAH_CSRF_TOKEN || '' },
       body: formData,
     });
     const result = await response.json();
@@ -106,7 +110,9 @@
   async function getState() {
     const result = await request('GET');
     const availableModels = Array.isArray(result.models) ? result.models : models;
-    const legacyData = result.legacyImportAllowed ? localStorage.getItem(legacyStorageKey) : null;
+    const legacyData = window.PASCCAH_CSRF_TOKEN && result.legacyImportAllowed
+      ? localStorage.getItem(legacyStorageKey)
+      : null;
     if (legacyData !== null) {
       const records = JSON.parse(legacyData);
       if (!Array.isArray(records)) {

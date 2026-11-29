@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/admin-auth.php';
+
 final class ApiException extends RuntimeException
 {
     public function __construct(string $message, public readonly int $status)
@@ -209,6 +211,11 @@ function normalizeRecord(array $record, array $seedById, array $models): array
     ];
 }
 
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($method !== 'GET') {
+    require_admin_write();
+}
+
 $seedRecords = json_decode(
     file_get_contents(__DIR__ . '/content-seed.json'),
     true,
@@ -246,15 +253,19 @@ if (!flock($handle, LOCK_EX)) {
 
 try {
     $database = readDatabase($handle);
-    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
     if ($method === 'GET') {
         $response = [
             'records' => $database['records'],
-            'legacyImportAllowed' => $database['legacyImportAllowed'],
-            'undoRecord' => $database['undoRecord'] ?? null,
             'models' => $modelPaths,
         ];
+        if (isset($_COOKIE[session_name()])) {
+            admin_session_start();
+            if (admin_is_authenticated()) {
+                $response['legacyImportAllowed'] = $database['legacyImportAllowed'];
+                $response['undoRecord'] = $database['undoRecord'] ?? null;
+            }
+        }
         flock($handle, LOCK_UN);
         fclose($handle);
         respond(200, $response);

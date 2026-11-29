@@ -34,7 +34,17 @@ body {
 .brand { letter-spacing: .12em; }
 .brand span { margin-left: 12px; font-size: .85rem; letter-spacing: normal; }
 .admin-header nav { display: flex; gap: 22px; }
+.admin-header nav form { margin: 0; }
+.admin-header nav button { border: 0; padding: 0; background: transparent; color: #27231d; font: inherit; font-weight: 700; cursor: pointer; }
 .admin-header a:hover, .admin-header a:focus-visible { text-decoration: underline; }
+.admin-header nav button:hover, .admin-header nav button:focus-visible { text-decoration: underline; }
+
+.login-panel { width: min(440px, calc(100% - 32px)); margin: 12vh auto 0; border: 1px solid var(--border); border-radius: 12px; padding: 30px; background: var(--surface); box-shadow: 0 8px 26px #49351a0c; }
+.login-panel > p:not(.eyebrow) { color: var(--muted); line-height: 1.5; }
+.login-panel form { display: grid; margin: 18px 0; }
+.login-panel form button { justify-self: start; margin-top: 16px; }
+.login-error { margin-top: 14px; color: #a22d22 !important; font-weight: 700; }
+.login-home { color: var(--accent-dark); font-weight: 700; }
 
 .dashboard { max-width: 1440px; margin: 0 auto; padding: 38px 28px 64px; }
 .intro { max-width: 780px; margin-bottom: 26px; }

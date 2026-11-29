@@ -1,3 +1,81 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/admin-auth.php';
+admin_session_start();
+header('Cache-Control: no-store');
+
+$csrfToken = $_SESSION['pasccah_csrf_token'];
+$loginError = '';
+$adminUsername = getenv('PASCCAH_ADMIN_USERNAME');
+$adminPassword = getenv('PASCCAH_ADMIN_PASSWORD');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+  $submittedToken = $_POST['_csrf'] ?? '';
+  if (!is_string($submittedToken) || !hash_equals($csrfToken, $submittedToken)) {
+    http_response_code(403);
+    $loginError = 'Your session expired. Reload the page and try again.';
+  } elseif (($_POST['action'] ?? '') === 'logout') {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: admin.php', true, 303);
+    exit;
+  } elseif (($_POST['action'] ?? '') === 'login') {
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
+    if (is_string($adminUsername) && $adminUsername !== ''
+      && is_string($adminPassword) && $adminPassword !== ''
+      && is_string($username) && hash_equals($adminUsername, $username)
+      && is_string($password) && hash_equals($adminPassword, $password)) {
+      session_regenerate_id(true);
+      $_SESSION['pasccah_admin_authenticated'] = true;
+      $_SESSION['pasccah_csrf_token'] = bin2hex(random_bytes(32));
+      header('Location: admin.php', true, 303);
+      exit;
+    }
+    $loginError = is_string($adminUsername) && $adminUsername !== ''
+      && is_string($adminPassword) && $adminPassword !== ''
+      ? 'The username or password was not accepted.'
+      : 'Admin login is not configured on this server.';
+  }
+}
+
+if (!admin_is_authenticated()) {
+?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Sign in to manage PASCCAH archive records." />
+  <title>Admin Sign In | PASCCAH</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <main class="login-panel">
+    <p class="eyebrow">PASCCAH ADMINISTRATION</p>
+    <h1>Admin sign in</h1>
+    <p>Sign in to manage archive items, models, and viewer content.</p>
+    <?php if ($loginError !== ''): ?>
+      <p class="login-error" role="alert"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></p>
+    <?php endif; ?>
+    <form method="post" action="admin.php">
+      <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>" />
+      <input type="hidden" name="action" value="login" />
+      <label for="username">Admin username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required />
+      <label for="password">Admin password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+      <button class="button primary" type="submit">Sign in</button>
+    </form>
+    <a class="login-home" href="index.html">Return to public site</a>
+  </main>
+</body>
+</html>
+<?php
+  exit;
+}
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,6 +83,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Manage PASCCAH artifact and cultural value archive records." />
   <title>Archive Manager | PASCCAH</title>
+  <script>window.PASCCAH_CSRF_TOKEN = <?= json_encode($csrfToken, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
   <link rel="stylesheet" href="admin.css" />
 </head>
 <body>
@@ -14,6 +93,11 @@
       <a href="index.html">Home</a>
       <a href="Map/map.html">Map</a>
       <a href="Archives/abra-archive.html">Archives</a>
+      <form method="post" action="admin.php">
+        <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>" />
+        <input type="hidden" name="action" value="logout" />
+        <button type="submit">Sign out</button>
+      </form>
     </nav>
   </header>
   <main class="dashboard">
