@@ -148,8 +148,6 @@ if (!admin_is_authenticated()) {
           </div>
           <label for="description">Archive description</label>
           <textarea id="description" name="description" rows="4" maxlength="2000" required></textarea>
-          <label for="viewer-description">Viewer introduction <span>(optional)</span></label>
-          <textarea id="viewer-description" name="viewerDescription" rows="4" maxlength="4000" placeholder="Add or update the explanatory text shown beside the 3D model."></textarea>
           <fieldset class="viewer-content-editor">
             <legend>Viewer content sections</legend>
             <p class="upload-help">Add, edit, or remove headings and information shown on this item's viewer page.</p>
@@ -165,13 +163,15 @@ if (!admin_is_authenticated()) {
           <p id="model-path-status" class="upload-help">No 3D model uploaded for this item.</p>
           <fieldset class="hotspot-editor">
             <legend>3D model hotspots</legend>
-            <p class="upload-help">After uploading a model, add up to 20 hotspots, enter each one's details, select it, choose <strong>Place on model</strong>, then click the desired surface point. New dashboard hotspots are added alongside hotspots already built into older viewer pages.</p>
+            <p class="upload-help">After uploading a model, add up to 20 hotspots, choose a number, letter, or symbol for each marker, enter its details, select it, choose <strong>Place on model</strong>, then click the desired surface point. New dashboard hotspots are added alongside hotspots already built into older viewer pages.</p>
             <ol id="hotspot-list" class="hotspot-list"></ol>
             <div class="hotspot-actions">
               <button class="button secondary" type="button" id="add-hotspot-button" disabled>Add hotspot</button>
               <button class="button secondary" type="button" id="place-hotspot-button" disabled>Place on model</button>
               <button class="button secondary" type="button" id="remove-hotspot-button" disabled>Remove hotspot</button>
             </div>
+            <label for="hotspot-label">Marker label <span>(up to 4 characters)</span></label>
+            <input id="hotspot-label" maxlength="4" disabled />
             <label for="hotspot-title">Hotspot title</label>
             <input id="hotspot-title" maxlength="120" disabled />
             <label for="hotspot-description">Hotspot information</label>

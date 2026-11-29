@@ -8,6 +8,7 @@ const uploadModelButton = document.getElementById('upload-model-button');
 const viewerSectionsList = document.getElementById('viewer-sections-list');
 const addViewerSectionButton = document.getElementById('add-viewer-section-button');
 const hotspotList = document.getElementById('hotspot-list');
+const hotspotLabelInput = document.getElementById('hotspot-label');
 const hotspotTitleInput = document.getElementById('hotspot-title');
 const hotspotDescriptionInput = document.getElementById('hotspot-description');
 const addHotspotButton = document.getElementById('add-hotspot-button');
@@ -101,11 +102,15 @@ function renderHotspotMarkers() {
     marker.dataset.editorHotspot = '';
     marker.dataset.position = hotspot.position.join(' ');
     marker.dataset.normal = hotspot.normal.join(' ');
-    marker.textContent = String(index + 1);
+    marker.textContent = hotspot.label || String(index + 1);
     marker.setAttribute('aria-label', hotspot.title || `Hotspot ${index + 1}`);
     marker.addEventListener('click', (event) => event.stopPropagation());
     hotspotPreview.append(marker);
   });
+}
+
+function hotspotListLabel(hotspot, index) {
+  return `${hotspot.label || index + 1} — ${hotspot.title || `Hotspot ${index + 1}`}`;
 }
 
 function updateHotspotEditor() {
@@ -113,11 +118,13 @@ function updateHotspotEditor() {
   addHotspotButton.disabled = !modelPathInput.value || hotspots.length >= 20;
   placeHotspotButton.disabled = !activeHotspot || !modelPathInput.value;
   removeHotspotButton.disabled = !activeHotspot;
+  hotspotLabelInput.disabled = !activeHotspot;
   hotspotTitleInput.disabled = !activeHotspot;
   hotspotDescriptionInput.disabled = !activeHotspot;
   placeHotspotButton.textContent = activeHotspot && placingHotspotIndex === activeHotspotIndex
     ? 'Cancel placement'
     : 'Place on model';
+  hotspotLabelInput.value = activeHotspot?.label || '';
   hotspotTitleInput.value = activeHotspot?.title || '';
   hotspotDescriptionInput.value = activeHotspot?.description || '';
   hotspotPosition.textContent = activeHotspot?.position
@@ -134,7 +141,7 @@ function updateHotspotEditor() {
       const item = document.createElement('li');
       const select = document.createElement('button');
       select.type = 'button';
-      select.textContent = hotspot.title || `Hotspot ${index + 1}`;
+      select.textContent = hotspotListLabel(hotspot, index);
       select.setAttribute('aria-pressed', String(index === activeHotspotIndex));
       select.addEventListener('click', () => {
         activeHotspotIndex = index;
@@ -169,6 +176,7 @@ function updateHotspotPreview() {
 addHotspotButton.addEventListener('click', () => {
   if (!modelPathInput.value || hotspots.length >= 20) return;
   hotspots.push({
+    label: String(hotspots.length + 1),
     title: `Hotspot ${hotspots.length + 1}`,
     description: '',
     position: null,
@@ -199,11 +207,19 @@ removeHotspotButton.addEventListener('click', () => {
   hotspotStatus.textContent = 'Hotspot removed. Save the item to publish this change.';
 });
 
+hotspotLabelInput.addEventListener('input', () => {
+  if (activeHotspotIndex === null) return;
+  hotspots[activeHotspotIndex].label = hotspotLabelInput.value;
+  const itemButton = hotspotList.children[activeHotspotIndex]?.querySelector('button');
+  if (itemButton) itemButton.textContent = hotspotListLabel(hotspots[activeHotspotIndex], activeHotspotIndex);
+  renderHotspotMarkers();
+});
+
 hotspotTitleInput.addEventListener('input', () => {
   if (activeHotspotIndex === null) return;
   hotspots[activeHotspotIndex].title = hotspotTitleInput.value;
   const itemButton = hotspotList.children[activeHotspotIndex]?.querySelector('button');
-  if (itemButton) itemButton.textContent = hotspotTitleInput.value || `Hotspot ${activeHotspotIndex + 1}`;
+  if (itemButton) itemButton.textContent = hotspotListLabel(hotspots[activeHotspotIndex], activeHotspotIndex);
   renderHotspotMarkers();
 });
 
@@ -324,13 +340,13 @@ function beginEdit(record) {
   document.getElementById('province').value = record.province;
   document.getElementById('category').value = record.category;
   document.getElementById('description').value = record.description;
-  document.getElementById('viewer-description').value = record.viewerDescription || '';
   modelPathInput.value = record.modelPath || '';
   updateModelPathStatus();
   viewerSections = (record.viewerSections || []).map((section) => ({ ...section }));
   renderViewerSectionsEditor();
-  hotspots = (record.hotspots || []).map((hotspot) => ({
+  hotspots = (record.hotspots || []).map((hotspot, index) => ({
     ...hotspot,
+    label: hotspot.label || String(index + 1),
     position: [...hotspot.position],
     normal: [...hotspot.normal],
   }));
@@ -368,13 +384,14 @@ form.addEventListener('submit', async (event) => {
     province: String(formData.get('province')),
     category: String(formData.get('category')),
     description: String(formData.get('description')).trim(),
-    viewerDescription: String(formData.get('viewerDescription')).trim(),
+    viewerDescription: currentRecord?.viewerDescription || '',
     modelPath: String(formData.get('modelPath')),
     viewerSections: viewerSections.map((section) => ({
       title: section.title.trim(),
       content: section.content.trim(),
     })),
     hotspots: hotspots.map((hotspot) => ({
+      label: hotspot.label.trim(),
       title: hotspot.title.trim(),
       description: hotspot.description.trim(),
       position: hotspot.position,
@@ -395,11 +412,13 @@ form.addEventListener('submit', async (event) => {
   }
   if (record.hotspots.length > 20
     || (record.hotspots.length > 0 && !record.modelPath)
-    || record.hotspots.some((hotspot) => !hotspot.title
+    || record.hotspots.some((hotspot) => !hotspot.label
+      || hotspot.label.length > 4
+      || !hotspot.title
       || !hotspot.description
       || !Array.isArray(hotspot.position)
       || !Array.isArray(hotspot.normal))) {
-    showFeedback('Each hotspot needs a title, information, an uploaded model, and a placed position.', true);
+    showFeedback('Each hotspot needs a marker label, title, information, an uploaded model, and a placed position.', true);
     return;
   }
   if (record.viewerSections.length > 20

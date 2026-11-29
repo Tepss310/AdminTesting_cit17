@@ -72,7 +72,7 @@
 
       const number = document.createElement('span');
       number.className = 'hotspot-number';
-      number.textContent = String(numberOffset + index + 1);
+      number.textContent = hotspot.label || String(numberOffset + index + 1);
       const label = document.createElement('span');
       label.className = 'hotspot-label';
       const title = document.createElement('strong');

@@ -153,15 +153,18 @@ function normalizeRecord(array $record, array $seedById, array $models): array
     }
 
     $normalizedHotspots = [];
-    foreach ($hotspots as $hotspot) {
+    foreach ($hotspots as $hotspotIndex => $hotspot) {
         if (!is_array($hotspot)
+            || !is_string($hotspot['label'] ?? (string) ($hotspotIndex + 1))
+            || trim($hotspot['label'] ?? (string) ($hotspotIndex + 1)) === ''
+            || characterLength(trim($hotspot['label'] ?? (string) ($hotspotIndex + 1))) > 4
             || !is_string($hotspot['title'] ?? null)
             || trim($hotspot['title']) === ''
             || characterLength(trim($hotspot['title'])) > 120
             || !is_string($hotspot['description'] ?? null)
             || trim($hotspot['description']) === ''
             || characterLength(trim($hotspot['description'])) > 2000) {
-            throw new ApiException('Each hotspot needs a title and description within their length limits.', 400);
+            throw new ApiException('Each hotspot needs a marker label of up to four characters, a title, and a description.', 400);
         }
 
         $position = normalizeHotspotVector($hotspot['position'] ?? null, 'position');
@@ -171,6 +174,7 @@ function normalizeRecord(array $record, array $seedById, array $models): array
         }
 
         $normalizedHotspots[] = [
+            'label' => trim($hotspot['label'] ?? (string) ($hotspotIndex + 1)),
             'title' => trim($hotspot['title']),
             'description' => trim($hotspot['description']),
             'position' => $position,
