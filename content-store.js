@@ -1,5 +1,6 @@
 (() => {
-  const apiUrl = new URL('/api.php', window.location.origin);
+  const projectUrl = new URL('.', document.currentScript?.src || window.location.href);
+  const apiUrl = new URL('api.php', projectUrl);
   const legacyStorageKey = 'pasccah.archive.records.v1';
   const models = [
     '3D ASSETS/abra-pasiking.glb',
@@ -44,7 +45,7 @@
   async function uploadModel(file) {
     const formData = new FormData();
     formData.append('model', file);
-    const response = await fetch(new URL('/upload-model.php', window.location.origin), {
+    const response = await fetch(new URL('upload-model.php', projectUrl), {
       method: 'POST',
       cache: 'no-store',
       headers: { 'X-CSRF-Token': window.PASCCAH_CSRF_TOKEN || '' },

@@ -6,6 +6,13 @@ Admins upload GLB 2.0 model files directly from the item form; there is no separ
 
 ## Run on your computer
 
+For XAMPP, place or keep the project at `C:\xampp\htdocs\AdminTesting_cit17`, then start Apache from the XAMPP Control Panel. Open:
+
+- `http://localhost/AdminTesting_cit17/`
+- `http://localhost/AdminTesting_cit17/admin.php`
+
+The included `.htaccess` enables 100 MB uploads and provides the local development sign-in `Admin` / `PASCCAH_ADMIN`. Change the credentials in `.htaccess` before sharing the computer or website with others.
+
 From the project root, set the admin username and password in PowerShell, then start the server in that same window:
 
 ```powershell

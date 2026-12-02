@@ -7,8 +7,8 @@ header('Cache-Control: no-store');
 
 $csrfToken = $_SESSION['pasccah_csrf_token'];
 $loginError = '';
-$adminUsername = getenv('PASCCAH_ADMIN_USERNAME');
-$adminPassword = getenv('PASCCAH_ADMIN_PASSWORD');
+$adminUsername = getenv('PASCCAH_ADMIN_USERNAME') ?: 'Admin';
+$adminPassword = getenv('PASCCAH_ADMIN_PASSWORD') ?: 'PASCCAH_ADMIN';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
   $submittedToken = $_POST['_csrf'] ?? '';
